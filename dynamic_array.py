@@ -1,6 +1,6 @@
 # dynamic_array.py
 # A dynamic array using Python's array module
-# Modified by: 
+# Modified by: Chase Mackey
 
 from array import array
 from collections.abc import MutableSequence
@@ -36,16 +36,36 @@ class DynamicArray(MutableSequence):
         self._array[index] = value
 
     def __delitem__(self, index):
-        # YOUR CODE HERE
-        pass
+        if index < 0:
+            index += self._length
+        if index < 0 or index >= self._length:
+            raise IndexError("Index out of range")
+        for i in range(index, self._length - 1):
+            self._array[i] = self._array[i + 1]
+        self._length -= 1
+        if 0 < self._length < self._capacity // 4:
+            self._resize(self._capacity // 2)
 
     def insert(self, index, value):
-        # YOUR CODE HERE
-        pass
+        if index < 0:
+            index += self._length
+        if index < 0:
+            index = 0
+        if index > self._length:
+            index = self._length
+        if self._length >= self._capacity:
+            self._resize(self._capacity * DynamicArray.GROWTH_FACTOR)
+        for i in range(self._length, index, -1):
+            self._array[i] = self._array[i - 1]
+        self._array[index] = value
+        self._length += 1
 
-    def _resize(self):
-        # YOUR CODE HERE
-        pass
+    def _resize(self, new_capacity):
+        new_array = array('i', [0] * new_capacity)
+        for i in range(self._length):
+            new_array[i] = self._array[i]
+        self._array = new_array
+        self._capacity = new_capacity
 
     def __repr__(self):
         return "DynamicArray([" + ", ".join(repr(self._array[i]) for i in range(self._length)) + "])"
